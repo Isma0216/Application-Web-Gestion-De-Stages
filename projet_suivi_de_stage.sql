@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : localhost:3306
--- Généré le : mer. 17 déc. 2025 à 21:28
+-- Généré le : jeu. 26 mars 2026 à 12:30
 -- Version du serveur : 5.7.24
 -- Version de PHP : 8.3.1
 
@@ -20,6 +20,28 @@ SET time_zone = "+00:00";
 --
 -- Base de données : `projet_suivi_de_stage`
 --
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `commentaire`
+--
+
+CREATE TABLE `commentaire` (
+  `num` int(10) NOT NULL,
+  `num_cr` bigint(20) NOT NULL,
+  `num_utilisateur` int(10) NOT NULL,
+  `texte` text NOT NULL,
+  `datetime` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Déchargement des données de la table `commentaire`
+--
+
+INSERT INTO `commentaire` (`num`, `num_cr`, `num_utilisateur`, `texte`, `datetime`) VALUES
+(1, 2, 12, 'c\'est moyen moyen hein', '2026-03-26 12:23:34'),
+(2, 11, 12, 'test v2, est ce que ça marche bien ?\r\n', '2026-03-26 12:24:29');
 
 -- --------------------------------------------------------
 
@@ -49,7 +71,8 @@ INSERT INTO `cr` (`num`, `date`, `description`, `vu`, `datetime`, `num_utilisate
 (6, '2024-06-06', 'Mise en place de sauvegardes automatisées pour les serveurs et validation des scripts.', 1, '2024-06-06 15:00:00', 4),
 (7, '2024-06-06', 'Création de modèles prédictifs pour analyser les ventes et améliorer les projections financières.1', 0, '2024-06-07 16:00:00', 6),
 (9, '2024-12-12', 'testsd', NULL, '2024-12-13 14:52:26', 3),
-(10, '2024-06-05', 'Intégration d\'une API externe pour récupérer des données en temps réel sur un tableau de bord.', NULL, '2024-12-13 15:03:56', 3);
+(10, '2024-06-05', 'Intégration d\'une API externe pour récupérer des données en temps réel sur un tableau de bord.', NULL, '2024-12-13 15:03:56', 3),
+(11, '2026-03-25', 'Test de moi pour moi par moi', 0, '2026-03-25 15:23:49', 13);
 
 -- --------------------------------------------------------
 
@@ -144,6 +167,14 @@ INSERT INTO `utilisateur` (`num`, `nom`, `prenom`, `tel`, `login`, `motdepasse`,
 --
 
 --
+-- Index pour la table `commentaire`
+--
+ALTER TABLE `commentaire`
+  ADD PRIMARY KEY (`num`),
+  ADD KEY `idx_num_cr` (`num_cr`),
+  ADD KEY `idx_num_utilisateur` (`num_utilisateur`);
+
+--
 -- Index pour la table `cr`
 --
 ALTER TABLE `cr`
@@ -175,10 +206,16 @@ ALTER TABLE `utilisateur`
 --
 
 --
+-- AUTO_INCREMENT pour la table `commentaire`
+--
+ALTER TABLE `commentaire`
+  MODIFY `num` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
 -- AUTO_INCREMENT pour la table `cr`
 --
 ALTER TABLE `cr`
-  MODIFY `num` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `num` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT pour la table `stage`

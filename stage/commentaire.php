@@ -85,98 +85,85 @@ $result_cr = mysqli_query($bdd,
      INNER JOIN utilisateur u ON cr.num_utilisateur = u.num
      ORDER BY date DESC");
 ?>
+<?php
+include_once '_layout.php';
+layout_start('Commentaires', 'comments');
+?>
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<title>Commentaires</title>
-<link rel="stylesheet" href="style.css">
-</head>
+<?php if (isset($error))   alert('error', $error); ?>
+<?php if (isset($success)) alert('success', $success); ?>
 
-<body>
-<div class="container">
-
-<!-- Déconnexion -->
-<form method="post">
-    <button type="submit" name="byebye" class="logout-btn">Déconnexion</button>
-</form>
-
-<h2>Commentaires</h2>
-
-<!-- Messages -->
-<?php if(isset($error)) echo '<div class="error">'.$error.'</div>'; ?>
-<?php if(isset($success)) echo '<div class="success">'.$success.'</div>'; ?>
-
-<?php while($row = mysqli_fetch_assoc($result_cr)): 
+<div class="thread">
+<?php while ($row = mysqli_fetch_assoc($result_cr)):
     $cr_id = intval($row['num']); ?>
 
-<div class="cr-card">
+    <article class="cr-card <?= $row['vu'] ? 'vu' : 'non-vu' ?>" id="cr-<?= $cr_id ?>">
+        <div class="cr-header">
+            <span class="avatar light"><?= initials($row['prenom'].' '.$row['nom']) ?></span>
+            <div class="cr-who">
+                <strong><?= htmlspecialchars($row['prenom'].' '.$row['nom']) ?></strong>
+                <span class="cr-date"><?= date_fr($row['date']) ?></span>
+            </div>
+            <span class="badge <?= $row['vu'] ? 'badge-vu' : 'badge-non-vu' ?>"><?= $row['vu'] ? 'Vu' : 'Non vu' ?></span>
+        </div>
 
-    <div class="cr-header">
-        <strong><?= htmlspecialchars($row['nom'].' '.$row['prenom']) ?></strong>
-        <span class="cr-date"><?= $row['date'] ?></span>
-    </div>
+        <p class="cr-description"><?= nl2br(htmlspecialchars($row['description'])) ?></p>
 
-    <p class="cr-description">
-        <?= nl2br(htmlspecialchars($row['description'])) ?>
-    </p>
+        <div class="comment-section">
+            <h4><?= icon('chat', 16) ?> Commentaires</h4>
 
-    <div class="comment-section">
-        <h4>Commentaires :</h4>
+            <?php
+            $res_com = mysqli_query($bdd,
+                "SELECT c.*, u.nom, u.prenom
+                 FROM commentaire c
+                 INNER JOIN utilisateur u ON c.num_utilisateur = u.num
+                 WHERE c.num_cr = $cr_id
+                 ORDER BY datetime ASC");
 
-        <?php
-        $res_com = mysqli_query($bdd,
-            "SELECT c.*, u.nom, u.prenom 
-             FROM commentaire c
-             INNER JOIN utilisateur u ON c.num_utilisateur = u.num
-             WHERE c.num_cr = $cr_id
-             ORDER BY datetime ASC");
+            if (mysqli_num_rows($res_com) > 0) {
+                while ($c = mysqli_fetch_assoc($res_com)) { ?>
 
-        if(mysqli_num_rows($res_com) > 0){
-            while($c = mysqli_fetch_assoc($res_com)){ ?>
+                    <div class="comment-box">
+                        <span class="avatar"><?= initials($c['prenom'].' '.$c['nom']) ?></span>
+                        <div class="comment-bubble">
+                            <strong><?= htmlspecialchars($c['prenom'].' '.$c['nom']) ?></strong>
+                            <p><?= nl2br(htmlspecialchars($c['texte'])) ?></p>
 
-                <div class="comment-box">
-                    <strong><?= htmlspecialchars($c['nom'].' '.$c['prenom']) ?> :</strong>
-                    <p><?= nl2br(htmlspecialchars($c['texte'])) ?></p>
+                            <?php if ($isProf && $c['num_utilisateur'] == $id_user): ?>
+                                <form method="post" class="comment-edit">
+                                    <input type="hidden" name="id_commentaire" value="<?= $c['num'] ?>">
+                                    <textarea name="texte_modifie"><?= htmlspecialchars($c['texte']) ?></textarea>
+                                    <div class="btns">
+                                        <button type="submit" name="modifier_commentaire" class="btn-small"><?= icon('edit', 15) ?> Modifier</button>
+                                        <button type="submit" name="supprimer_commentaire" class="btn-small btn-delete" onclick="return confirm('Supprimer ce commentaire ?');"><?= icon('trash', 15) ?> Supprimer</button>
+                                    </div>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                    </div>
 
-                    <!-- Modifier/Supprimer -->
-                    <?php if($isProf && $c['num_utilisateur'] == $id_user): ?>
-                        <form method="post" class="inline-form">
-                            <input type="hidden" name="id_commentaire" value="<?= $c['num'] ?>">
-                            <textarea name="texte_modifie"><?= htmlspecialchars($c['texte']) ?></textarea>
-                            <button type="submit" name="modifier_commentaire">Modifier</button>
-                            <button type="submit" name="supprimer_commentaire" onclick="return confirm('Supprimer ce commentaire ?');">Supprimer</button>
-                        </form>
-                    <?php endif; ?>
+            <?php }
+            } else {
+                echo '<p class="info">Aucun commentaire pour le moment.</p>';
+            } ?>
 
-                </div>
-
-        <?php } 
-        } else {
-            echo '<p class="info">Aucun commentaire.</p>';
-        } ?>
-
-        <!-- Ajout commentaire -->
-        <?php if($isProf): ?>
-            <form method="post" class="comment-form">
-                <input type="hidden" name="num_cr" value="<?= $cr_id ?>">
-                <textarea name="texte" rows="2" placeholder="Ajouter un commentaire..." required></textarea>
-                <input type="submit" name="envoyer" value="Commenter">
-            </form>
-        <?php else: ?>
-            <p class="info" style="color:gray;">
-                Seuls les professeurs peuvent ajouter des commentaires.
-            </p>
-        <?php endif; ?>
-
-    </div>
-</div>
+            <?php if ($isProf): ?>
+                <form method="post" class="comment-form">
+                    <input type="hidden" name="num_cr" value="<?= $cr_id ?>">
+                    <textarea name="texte" rows="2" placeholder="Écrire un commentaire…" required></textarea>
+                    <button type="submit" name="envoyer" value="Commenter" class="btn btn-gold"><?= icon('arrow', 16) ?> Envoyer</button>
+                </form>
+            <?php else: ?>
+                <p class="muted small" style="margin:10px 0 0">Seuls les professeurs peuvent ajouter des commentaires.</p>
+            <?php endif; ?>
+        </div>
+    </article>
 
 <?php endwhile; ?>
-
-<a href="accueuil.php" class="btn-secondary">Retour accueil</a>
-
 </div>
-</body>
-</html>
+
+<div class="btn-row">
+    <a href="accueuil.php" class="btn-secondary"><?= icon('back', 16) ?> Retour accueil</a>
+</div>
+
+<?php layout_end(); ?>

@@ -70,31 +70,20 @@ if ($type == 0) {
 
 $result = mysqli_query($bdd, $sql);
 ?>
+<?php
+include_once '_layout.php';
+layout_start($type == 0 ? 'Mes comptes rendus' : 'Comptes rendus', 'cr');
+?>
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Liste des comptes rendus</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="container">
+<?php alert('error', $error); ?>
+<?php alert('success', $message); ?>
 
-    <!-- Déconnexion -->
-    <form method="post" style="text-align:right; margin-bottom:20px;">
-        <button type="submit" name="byebye" class="logout-btn">Déconnexion</button>
-    </form>
-
-    <h2>Liste des comptes rendus</h2>
-
-    <?php if($error) echo '<div class="error">'.$error.'</div>'; ?>
-    <?php if($message) echo '<div class="success">'.$message.'</div>'; ?>
-
-    <!-- Recherche et tri (uniquement pour prof/admin) -->
-    <?php if($type != 0): ?>
-    <form method="get" style="margin-bottom:20px;">
-        <input type="text" name="search" placeholder="Rechercher par nom ou prénom" value="<?= htmlspecialchars($search) ?>">
+<div class="toolbar">
+    <?php if ($type != 0): ?>
+    <form method="get" class="toolbar" style="margin:0; flex:1">
+        <div class="input-icon"><?= icon('search', 18) ?>
+            <input type="text" name="search" placeholder="Rechercher par nom ou prénom" value="<?= htmlspecialchars($search) ?>">
+        </div>
         <select name="tri">
             <option value="date_desc" <?= $tri=='date_desc'?'selected':'' ?>>Date décroissante</option>
             <option value="date_asc" <?= $tri=='date_asc'?'selected':'' ?>>Date croissante</option>
@@ -103,44 +92,56 @@ $result = mysqli_query($bdd, $sql);
             <option value="vu" <?= $tri=='vu'?'selected':'' ?>>Vu</option>
             <option value="non_vu" <?= $tri=='non_vu'?'selected':'' ?>>Non Vu</option>
         </select>
-        <button type="submit" class="btn-small">Filtrer</button>
+        <button type="submit" class="btn">Filtrer</button>
     </form>
+    <?php else: ?>
+        <p class="muted" style="margin:0; flex:1">Retrouvez ici tous vos rapports de stage, du plus récent au plus ancien.</p>
     <?php endif; ?>
+    <a href="creer_compte_rendu.php" class="btn btn-gold"><?= icon('plus', 16) ?> Nouveau compte rendu</a>
+</div>
 
-    <?php if($result && mysqli_num_rows($result) > 0): ?>
-        <div class="cr-grid">
-            <?php while($row = mysqli_fetch_assoc($result)): ?>
-                <div class="cr-card <?= $row['vu'] ? 'vu' : 'non-vu'; ?>">
-                    <div class="cr-header">
-                        <?php if($type != 0): ?>
-                            <strong><?= htmlspecialchars($row['nom'].' '.$row['prenom']) ?></strong>
-                        <?php endif; ?>
-                        <span class="cr-date"><?= $row['date'] ?></span>
-                    </div>
-                    <p class="cr-description"><?= htmlspecialchars($row['description']) ?></p>
-                    <div class="cr-status">
-                        Statut : <span><?= $row['vu'] ? '✅ Vu' : '❌ Non Vu'; ?></span>
-                    </div>
-                    <a href="commentaire.php?cr=<?= $row['num'] ?>" class="btn-small">Voir / Ajouter commentaire</a>
+<?php if ($result && mysqli_num_rows($result) > 0): ?>
+    <div class="cr-grid">
+        <?php while ($row = mysqli_fetch_assoc($result)): ?>
+            <article class="cr-card <?= $row['vu'] ? 'vu' : 'non-vu'; ?>">
+                <div class="cr-header">
+                    <?php if ($type != 0): ?>
+                        <span class="avatar light"><?= initials($row['prenom'].' '.$row['nom']) ?></span>
+                        <div class="cr-who">
+                            <strong><?= htmlspecialchars($row['prenom'].' '.$row['nom']) ?></strong>
+                            <span class="cr-date"><?= date_fr($row['date']) ?></span>
+                        </div>
+                    <?php else: ?>
+                        <span class="cr-date"><?= icon('calendar', 16) ?> <?= date_fr($row['date']) ?></span>
+                    <?php endif; ?>
+                    <span class="badge <?= $row['vu'] ? 'badge-vu' : 'badge-non-vu' ?>"><?= $row['vu'] ? 'Vu' : 'Non vu' ?></span>
+                </div>
 
-                    <?php if($row['num_utilisateur'] == $id): ?>
-                        <a href="modifier_compte_rendu.php?cr=<?= $row['num'] ?>" class="btn-small btn-edit">Modifier</a>
-                        <form method="post" style="display:inline-block;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce compte rendu ?');">
+                <p class="cr-description"><?= htmlspecialchars($row['description']) ?></p>
+
+                <div class="cr-actions">
+                    <a href="commentaire.php?cr=<?= $row['num'] ?>" class="btn-small"><?= icon('chat', 15) ?> Commentaires</a>
+                    <?php if ($row['num_utilisateur'] == $id): ?>
+                        <a href="modifier_compte_rendu.php?cr=<?= $row['num'] ?>" class="btn-small btn-edit"><?= icon('edit', 15) ?> Modifier</a>
+                        <form method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce compte rendu ?');">
                             <input type="hidden" name="cr_id" value="<?= $row['num'] ?>">
                             <input type="hidden" name="num_utilisateur" value="<?= $row['num_utilisateur'] ?>">
-                            <button type="submit" name="supprimer" class="btn-small btn-delete">Supprimer</button>
+                            <button type="submit" name="supprimer" class="btn-small btn-delete"><?= icon('trash', 15) ?> Supprimer</button>
                         </form>
                     <?php endif; ?>
                 </div>
-            <?php endwhile; ?>
-        </div>
-    <?php else: ?>
-        <div class="info">Aucun compte rendu trouvé.</div>
-    <?php endif; ?>
+            </article>
+        <?php endwhile; ?>
+    </div>
+<?php else: ?>
+    <div class="card empty">
+        <span class="stat-ico"><?= icon('file', 22) ?></span>
+        Aucun compte rendu trouvé.
+    </div>
+<?php endif; ?>
 
-    <a href="creer_compte_rendu.php" class="btn">Créer un compte rendu</a>
-    <a href="accueuil.php" class="btn-secondary">Retour accueil</a>
-
+<div class="btn-row">
+    <a href="accueuil.php" class="btn-secondary"><?= icon('back', 16) ?> Retour accueil</a>
 </div>
-</body>
-</html>
+
+<?php layout_end(); ?>

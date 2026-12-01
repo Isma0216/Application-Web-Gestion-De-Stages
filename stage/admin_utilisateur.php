@@ -52,70 +52,77 @@ if(isset($_GET['delete'])){
 // Récupérer tous les utilisateurs
 $result_users = mysqli_query($bdd, "SELECT * FROM utilisateur ORDER BY login ASC");
 ?>
+<?php
+include_once '_layout.php';
+layout_start('Gestion des utilisateurs', 'admin');
+?>
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Gestion des utilisateurs</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="container">
+<?php if (isset($error))   alert('error', $error); ?>
+<?php if (isset($success)) alert('success', $success); ?>
 
-    <form method="post">
-        <button type="submit" name="byebye" class="logout-btn">Déconnexion</button>
+<div class="card">
+    <div class="card-head">
+        <h3>Ajouter un utilisateur</h3>
+    </div>
+    <form method="post" class="user-form form-grid">
+        <div><label for="u-login">Login</label><input type="text" id="u-login" name="login" placeholder="Login" required></div>
+        <div><label for="u-mdp">Mot de passe</label><input type="password" id="u-mdp" name="mdp" placeholder="Mot de passe" required></div>
+        <div><label for="u-email">Email</label><input type="email" id="u-email" name="email" placeholder="Email" required></div>
+        <div><label for="u-type">Rôle</label>
+            <select name="type" id="u-type" required>
+                <option value="0">Élève</option>
+                <option value="1">Professeur</option>
+                <option value="2">Admin</option>
+            </select>
+        </div>
+        <div><button type="submit" name="add_user" value="Ajouter" class="btn btn-gold" style="width:100%"><?= icon('plus', 16) ?> Ajouter</button></div>
     </form>
-
-    <h2>Gestion des utilisateurs</h2>
-
-    <?php if(isset($error)) echo '<div class="error">'.$error.'</div>'; ?>
-    <?php if(isset($success)) echo '<div class="success">'.$success.'</div>'; ?>
-
-    <h3>Ajouter un utilisateur</h3>
-    <form method="post" class="user-form">
-        <input type="text" name="login" placeholder="Login" required>
-        <input type="password" name="mdp" placeholder="Mot de passe" required>
-        <input type="email" name="email" placeholder="Email" required>
-        <select name="type" required>
-            <option value="0">Élève</option>
-            <option value="1">Professeur</option>
-            <option value="2">Admin</option>
-        </select>
-        <input type="submit" name="add_user" value="Ajouter">
-    </form>
-
-    <h3>Liste des utilisateurs</h3>
-    <table class="user-table">
-        <tr>
-            <th>Num</th>
-            <th>Login</th>
-            <th>Email</th>
-            <th>Type</th>
-            <th>Action</th>
-        </tr>
-        <?php while($user = mysqli_fetch_assoc($result_users)): ?>
-        <tr>
-            <td><?php echo $user['num']; ?></td>
-            <td><?php echo $user['login']; ?></td>
-            <td><?php echo $user['email']; ?></td>
-            <td>
-                <?php 
-                    echo $user['type']==0?'Élève':($user['type']==1?'Prof':'Admin'); 
-                ?>
-            </td>
-            <td>
-                <?php if($user['num'] != $_SESSION['id']): // Ne pas permettre à l’admin de se supprimer ?>
-                <a href="?delete=<?php echo $user['num']; ?>" class="btn-small delete-btn" onclick="return confirm('Supprimer cet utilisateur ?');">Supprimer</a>
-                <?php else: ?>
-                -
-                <?php endif; ?>
-            </td>
-        </tr>
-        <?php endwhile; ?>
-    </table>
-
-    <a href="accueuil.php" class="btn-secondary">Retour accueil</a>
 </div>
-</body>
-</html>
+
+<div class="card">
+    <div class="card-head">
+        <h3>Liste des utilisateurs</h3>
+        <span class="count"><?= mysqli_num_rows($result_users) ?></span>
+    </div>
+    <div class="table-wrap">
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Utilisateur</th>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                    <th style="text-align:right">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php while ($user = mysqli_fetch_assoc($result_users)): ?>
+                <tr>
+                    <td class="muted"><?= intval($user['num']) ?></td>
+                    <td>
+                        <div class="person">
+                            <span class="avatar light"><?= initials($user['login']) ?></span>
+                            <b><?= htmlspecialchars($user['login']) ?></b>
+                        </div>
+                    </td>
+                    <td class="muted"><?= htmlspecialchars($user['email']) ?></td>
+                    <td><span class="badge badge-<?= intval($user['type']) ?>"><?= $user['type']==0?'Élève':($user['type']==1?'Prof':'Admin') ?></span></td>
+                    <td style="text-align:right">
+                        <?php if ($user['num'] != $_SESSION['id']): // Ne pas permettre à l'admin de se supprimer ?>
+                            <a href="?delete=<?= intval($user['num']) ?>" class="btn-small delete-btn" onclick="return confirm('Supprimer cet utilisateur ?');"><?= icon('trash', 15) ?> Supprimer</a>
+                        <?php else: ?>
+                            <span class="muted small">Vous</span>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endwhile; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="btn-row">
+    <a href="accueuil.php" class="btn-secondary"><?= icon('back', 16) ?> Retour accueil</a>
+</div>
+
+<?php layout_end(); ?>

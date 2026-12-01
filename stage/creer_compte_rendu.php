@@ -48,36 +48,36 @@ if(isset($_POST['envoyer'])){
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<title>Créer un compte rendu</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="container">
+<?php
+include_once '_layout.php';
+layout_start('Nouveau compte rendu', 'creer');
+?>
 
-<form method="post">
-    <button type="submit" name="byebye" class="logout-btn">Déconnexion</button>
-</form>
+<div class="card" style="max-width:760px">
+    <div class="card-head">
+        <div>
+            <h2>Créer un compte rendu</h2>
+            <p class="muted small" style="margin:0">Un compte rendu par jour : décrivez ce que vous avez fait, appris ou rencontré.</p>
+        </div>
+    </div>
 
-<h2>Créer un compte rendu</h2>
+    <?php if (isset($error))   alert('error', $error); ?>
+    <?php if (isset($success)) alert('success', $success); ?>
 
-<?php if(isset($error)) echo '<div class="error">'.$error.'</div>'; ?>
-<?php if(isset($success)) echo '<div class="success">'.$success.'</div>'; ?>
-
-<form method="post">
-    <label>Date :</label>
-    <input type="date" name="date" value="<?= date("Y-m-d") ?>" required>
-
-    <label>Description :</label>
-    <textarea name="description" rows="5" placeholder="Entrez votre compte rendu..." required></textarea>
-
-    <input type="submit" name="envoyer" value="Envoyer">
-</form>
-
-<a href="liste_compte_rendu.php" class="btn-secondary">Retour liste</a>
+    <form method="post">
+        <div class="field" style="max-width:240px">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" value="<?= date("Y-m-d") ?>" required>
+        </div>
+        <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="7" placeholder="Aujourd'hui, j'ai travaillé sur…" required></textarea>
+        </div>
+        <div class="btn-row" style="margin-top:4px">
+            <button type="submit" name="envoyer" class="btn btn-gold"><?= icon('check', 16) ?> Enregistrer</button>
+            <a href="liste_compte_rendu.php" class="btn-secondary"><?= icon('back', 16) ?> Retour à la liste</a>
+        </div>
+    </form>
 </div>
-</body>
-</html>
+
+<?php layout_end(); ?>

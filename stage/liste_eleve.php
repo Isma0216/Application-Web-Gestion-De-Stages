@@ -53,65 +53,55 @@ if (!$result) {
     die("Erreur SQL : " . mysqli_error($bdd));
 }
 ?>
+<?php
+include_once '_layout.php';
+layout_start('Liste des élèves', 'eleves');
+?>
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Liste des élèves</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="container">
-
-    <!-- Déconnexion -->
-    <form method="post" style="text-align:right; margin-bottom:20px;">
-        <button type="submit" name="byebye" class="logout-btn">Déconnexion</button>
-    </form>
-
-    <h1>Liste des élèves</h1>
-
-    <!-- Formulaire de recherche -->
-    <form method="post" style="margin-bottom:20px;">
+<form method="post" class="toolbar">
+    <div class="input-icon"><?= icon('search', 18) ?>
         <input type="text" name="search" placeholder="Rechercher par nom ou prénom" value="<?= htmlspecialchars($search) ?>">
-        <button type="submit" class="btn-small">Rechercher</button>
-    </form>
+    </div>
+    <button type="submit" class="btn">Rechercher</button>
+</form>
 
-    <?php if(mysqli_num_rows($result) > 0): ?>
-        <table border="1" cellpadding="5" cellspacing="0">
+<?php if (mysqli_num_rows($result) > 0): ?>
+    <div class="table-wrap">
+        <table>
             <thead>
                 <tr>
-                    <th>Nom</th>
-                    <th>Prénom</th>
+                    <th>Élève</th>
                     <th>Email</th>
                     <th>Téléphone</th>
-                    <th>Nb comptes rendus</th>
+                    <th>Comptes rendus</th>
                 </tr>
             </thead>
             <tbody>
-                <?php while($eleve = mysqli_fetch_assoc($result)): ?>
+                <?php while ($eleve = mysqli_fetch_assoc($result)): ?>
                     <tr>
-                        <td><?= htmlspecialchars($eleve['nom']) ?></td>
-                        <td><?= htmlspecialchars($eleve['prenom']) ?></td>
-                        <td><?= htmlspecialchars($eleve['email']) ?></td>
-                        <td><?= htmlspecialchars($eleve['tel']) ?></td>
-                        <td><?= $eleve['nb_cr'] ?></td>
+                        <td>
+                            <div class="person">
+                                <span class="avatar light"><?= initials($eleve['prenom'].' '.$eleve['nom']) ?></span>
+                                <b><?= htmlspecialchars($eleve['prenom'].' '.$eleve['nom']) ?></b>
+                            </div>
+                        </td>
+                        <td><a href="mailto:<?= htmlspecialchars($eleve['email']) ?>"><?= htmlspecialchars($eleve['email']) ?></a></td>
+                        <td class="muted"><?= htmlspecialchars($eleve['tel']) ?></td>
+                        <td><span class="count"><?= $eleve['nb_cr'] ?></span></td>
                     </tr>
                 <?php endwhile; ?>
             </tbody>
         </table>
+    </div>
+<?php else: ?>
+    <div class="card empty">
+        <span class="stat-ico blue"><?= icon('users', 22) ?></span>
+        Aucun élève trouvé.
+    </div>
+<?php endif; ?>
 
-        <div style="margin-top:20px;">
-            <a href="accueuil.php" class="btn-secondary">Retour accueil</a>
-        </div>
-
-    <?php else: ?>
-        <p>Aucun élève trouvé.</p>
-        <div style="margin-top:20px;">
-            <a href="accueuil.php" class="btn-secondary">Retour accueil</a>
-        </div>
-    <?php endif; ?>
-
+<div class="btn-row">
+    <a href="accueuil.php" class="btn-secondary"><?= icon('back', 16) ?> Retour accueil</a>
 </div>
-</body>
-</html>
+
+<?php layout_end(); ?>

@@ -63,28 +63,52 @@ if (isset($_POST['email'])) {
     }
 }
 ?>
-
+<?php include_once '_layout.php'; ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Mot de passe oublié</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mot de passe oublié · Suivi de stage</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="container">
-    <h1>Retrouver votre mot de passe</h1>
+<div class="auth">
+    <section class="auth-side">
+        <a href="index.php" class="brand">
+            <span class="brand-mark"><?= icon('grad', 22) ?></span>
+            <span class="brand-text">Suivi<b>Stage</b></span>
+        </a>
+        <div>
+            <h2>Un oubli, <span>ça arrive.</span></h2>
+            <p>Saisissez l'adresse e-mail liée à votre compte : un nouveau mot de passe vous sera envoyé.</p>
+        </div>
+        <small>Projet BTS SIO SLAM · PHP &amp; MySQL</small>
+    </section>
 
-    <?php if(isset($error)) echo '<div class="error">'.$error.'</div>'; ?>
-    <?php if(isset($success)) echo '<div class="success">'.$success.'</div>'; ?>
+    <main class="auth-main">
+        <div class="auth-box">
+            <h1>Mot de passe oublié</h1>
+            <p class="lead">Nous vous envoyons un nouveau mot de passe par e-mail.</p>
 
-    <form method="post">
-        <label>Saisir votre email :</label>
-        <input name="email" type="email" required>
-        <input type="submit" value="Confirmer">
-    </form>
+            <?php if (isset($error))   alert('error', $error); ?>
+            <?php if (isset($success)) alert('success', $success); ?>
 
-    <a href="index.php">Retour à la connexion</a>
+            <form method="post">
+                <div class="field">
+                    <label for="email">Adresse e-mail</label>
+                    <div class="input-icon"><?= icon('mail', 18) ?>
+                        <input id="email" name="email" type="email" placeholder="prenom.nom@exemple.fr" required>
+                    </div>
+                </div>
+                <input type="submit" value="Envoyer un nouveau mot de passe">
+            </form>
+
+            <div class="auth-links">
+                <a href="index.php">← Retour à la connexion</a>
+            </div>
+        </div>
+    </main>
 </div>
 </body>
 </html>

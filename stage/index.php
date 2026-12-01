@@ -51,30 +51,67 @@ if (isset($_POST['send_con'])) {
     }
 }
 ?>
+<?php include_once '_layout.php'; ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Connexion</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion · Suivi de stage</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="container">
-    <h1>Connexion</h1>
+<div class="auth">
+    <section class="auth-side">
+        <a href="index.php" class="brand">
+            <span class="brand-mark"><?= icon('grad', 22) ?></span>
+            <span class="brand-text">Suivi<b>Stage</b></span>
+        </a>
+        <div>
+            <h2>Le journal de stage, <span>simple et suivi.</span></h2>
+            <p>Les élèves rédigent leur compte rendu chaque jour, les professeurs le lisent et le commentent, l'administration garde la main sur les comptes.</p>
+            <div class="auth-feats">
+                <div class="auth-feat"><?= icon('file', 20) ?> Un compte rendu par jour, modifiable</div>
+                <div class="auth-feat"><?= icon('chat', 20) ?> Retours des professeurs en commentaires</div>
+                <div class="auth-feat"><?= icon('shield', 20) ?> Trois rôles : élève, professeur, admin</div>
+            </div>
+        </div>
+        <small>Projet BTS SIO SLAM · PHP &amp; MySQL</small>
+    </section>
 
-    <?php if (!empty($error)) : ?>
-        <div class="error"><?= $error ?></div>
-    <?php endif; ?>
+    <main class="auth-main">
+        <div class="auth-box">
+            <h1>Connexion</h1>
+            <p class="lead">Content de vous revoir. Connectez-vous pour accéder à votre espace.</p>
 
-    <form method="post" action="">
-        <label>Login :</label>
-        <input type="text" name="login" required>
+            <?php if (!empty($error)) alert('error', $error); ?>
 
-        <label>Mot de passe :</label>
-        <input type="password" name="mdp" required>
+            <form method="post" action="">
+                <div class="field">
+                    <label for="login">Identifiant</label>
+                    <div class="input-icon"><?= icon('user', 18) ?>
+                        <input type="text" id="login" name="login" placeholder="ex. eleve" autocomplete="username" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="mdp">Mot de passe</label>
+                    <div class="input-icon"><?= icon('lock', 18) ?>
+                        <input type="password" id="mdp" name="mdp" placeholder="••••••••" autocomplete="current-password" required>
+                    </div>
+                </div>
+                <input type="submit" name="send_con" value="Se connecter">
+            </form>
 
-        <input type="submit" name="send_con" value="Se connecter">
-    </form>
+            <div class="auth-links">
+                <a href="oubli.php">Mot de passe oublié ?</a>
+            </div>
+
+            <div class="demo">
+                <b>Comptes de démonstration</b><br>
+                <div class="demo-list"><span>Élève <code>eleve / eleve</code></span><span>Prof <code>prof / prof</code></span><span>Admin <code>admin / admin</code></span></div>
+            </div>
+        </div>
+    </main>
 </div>
 </body>
 </html>

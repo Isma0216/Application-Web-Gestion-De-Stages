@@ -66,37 +66,37 @@ if(isset($_POST['modifier'])){
     }
 }
 ?>
+<?php
+include_once '_layout.php';
+layout_start('Modifier le compte rendu', 'cr');
+?>
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Modifier le compte rendu</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="container">
+<div class="card" style="max-width:760px">
+    <div class="card-head">
+        <div>
+            <h2>Modifier le compte rendu</h2>
+            <p class="muted small" style="margin:0">Vous pouvez corriger le texte ou changer la date du rapport.</p>
+        </div>
+        <span class="badge <?= $cr['vu'] ? 'badge-vu' : 'badge-non-vu' ?>"><?= $cr['vu'] ? 'Vu' : 'Non vu' ?></span>
+    </div>
 
-    <form method="post">
-        <button type="submit" name="byebye" class="logout-btn">Déconnexion</button>
-    </form>
-
-    <h2>Modifier le compte rendu</h2>
-
-    <?php if(isset($error)) echo '<div class="error">'.$error.'</div>'; ?>
-    <?php if(isset($message)) echo '<div class="success">'.$message.'</div>'; ?>
+    <?php if (isset($error))   alert('error', $error); ?>
+    <?php if (isset($message)) alert('success', $message); ?>
 
     <form method="post" class="form-cr">
-        <label for="description">Description :</label><br>
-        <textarea name="description" id="description" rows="5" required><?php echo htmlspecialchars($cr['description']); ?></textarea><br><br>
-
-        <label for="date">Date :</label><br>
-        <input type="date" name="date" id="date" value="<?php echo $cr['date']; ?>" required><br><br>
-
-        <button type="submit" name="modifier" class="btn">Modifier</button>
-        <a href="liste_compte_rendu.php" class="btn-secondary">Retour liste</a>
+        <div class="field" style="max-width:240px">
+            <label for="date">Date</label>
+            <input type="date" name="date" id="date" value="<?php echo $cr['date']; ?>" required>
+        </div>
+        <div class="field">
+            <label for="description">Description</label>
+            <textarea name="description" id="description" rows="7" required><?php echo htmlspecialchars($cr['description']); ?></textarea>
+        </div>
+        <div class="btn-row" style="margin-top:4px">
+            <button type="submit" name="modifier" class="btn btn-gold"><?= icon('check', 16) ?> Enregistrer les modifications</button>
+            <a href="liste_compte_rendu.php" class="btn-secondary"><?= icon('back', 16) ?> Retour à la liste</a>
+        </div>
     </form>
-
 </div>
-</body>
-</html>
+
+<?php layout_end(); ?>
